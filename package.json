@@ -1,0 +1,18 @@
+{
+  "name": "bsc-nym-anon-rpc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Metadata-shielded BNB Smart Chain JSON-RPC proxy & Nym Mixnet routing auditor (BNB Privacy Hackathon - Nym Track)",
+  "scripts": {
+    "probe": "node packages/nym-probe/src/cli.mjs probe",
+    "proxy": "node packages/nym-probe/src/cli.mjs proxy",
+    "test": "node --test packages/nym-probe/test/*.test.mjs"
+  },
+  "dependencies": {
+    "@nymproject/mix-fetch": "^3.1.2"
+  },
+  "engines": {
+    "node": ">=22.17.0"
+  }
+}

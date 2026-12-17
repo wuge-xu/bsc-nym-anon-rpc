@@ -1,0 +1,184 @@
+{
+  "payload": {
+    "schema_version": "nym-bsc-routing-v1",
+    "track": "Nym — Network Privacy for Wallets, Apps and Agents ($10,000 USD)",
+    "timestamp_utc": "2026-12-17T10:55:39.977Z",
+    "runtime": {
+      "node_version": "26.12.1",
+      "mix_fetch_package": "@nymproject/mix-fetch@3.1.2",
+      "fail_mode": "closed",
+      "tunnel_setup_ms": 13490.01
+    },
+    "outbound_flows": [
+      {
+        "flow": "bsc_mainnet_eth_blockNumber",
+        "destination": "https://bsc-dataseed.bnbchain.org",
+        "route": "mixnet",
+        "reason_for_clearnet": null
+      },
+      {
+        "flow": "bsc_mainnet_bep20_usdt_totalSupply",
+        "destination": "https://bsc-dataseed.bnbchain.org",
+        "route": "mixnet",
+        "reason_for_clearnet": null
+      },
+      {
+        "flow": "bsc_mainnet_bep20_usdt_code",
+        "destination": "https://bsc-dataseed.bnbchain.org",
+        "route": "mixnet",
+        "reason_for_clearnet": null
+      },
+      {
+        "flow": "bsc_testnet_eth_chainId",
+        "destination": "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+        "route": "mixnet",
+        "reason_for_clearnet": null
+      },
+      {
+        "flow": "echo_source_ip_mixnet",
+        "destination": "https://api.ipify.org",
+        "route": "mixnet",
+        "reason_for_clearnet": null
+      },
+      {
+        "flow": "nym_api_topology_discovery",
+        "destination": "https://validator.nymtech.net",
+        "route": "clearnet",
+        "reason_for_clearnet": "Tunnel bootstrap: mixnet client must download Nym node topology before Sphinx routing."
+      },
+      {
+        "flow": "nym_entry_gateway_websocket",
+        "destination": "wss://<entry-gateway>:9001",
+        "route": "clearnet",
+        "reason_for_clearnet": "Tunnel carrier: encrypted WebSocket transport carrying Sphinx packets to entry gateway."
+      },
+      {
+        "flow": "latency_and_ip_baseline",
+        "destination": "https://api.ipify.org + BSC RPC",
+        "route": "clearnet",
+        "reason_for_clearnet": "Explicit post-app baseline benchmark for routing-report latency and IP comparison."
+      }
+    ],
+    "source_ip_check": {
+      "echo_service": "https://api.ipify.org",
+      "mixnet_exit_ip": "185.100.86.115",
+      "direct_ip_masked": "203.0.113.0/24 (sanitized-per-nym-docs)",
+      "direct_ip_sha256_prefix": "0cbc535f98115dc6",
+      "ips_differ": true,
+      "passed": true
+    },
+    "bypass_check": {
+      "mechanism": "node:diagnostics_channel (net.client.socket)",
+      "node_supported": true,
+      "tunnel_hosts": [
+        "validator.nymtech.net:443",
+        "nym-exit.ua02.bhsysmx.st:9001"
+      ],
+      "app_phase_sockets_total": 0,
+      "bypass_hosts": [],
+      "bypass_detected": false,
+      "passed": true,
+      "limits_noted": "Detects new TCP connection attempts on main thread after setup; tunnel hosts are allowlisted and baseline phase runs after app flows."
+    },
+    "latency_comparison": {
+      "runs_per_flow": 3,
+      "tunnel_setup_ms": 13490.01,
+      "flows": [
+        {
+          "flow": "bsc_mainnet_eth_blockNumber",
+          "chain": "bsc-mainnet",
+          "rpc_url": "https://bsc-dataseed.bnbchain.org",
+          "method": "eth_blockNumber",
+          "runs": 3,
+          "mixnet_median_ms": 3090.97,
+          "mixnet_samples_ms": [
+            8921.14,
+            718.39,
+            3090.97
+          ],
+          "direct_median_ms": 245.12,
+          "direct_samples_ms": [
+            961.4,
+            235.6,
+            245.12
+          ],
+          "mixnet_result": "0x8561b57",
+          "direct_result": "0x8561b9c",
+          "results_consistent": true
+        },
+        {
+          "flow": "bsc_mainnet_bep20_usdt_totalSupply",
+          "chain": "bsc-mainnet",
+          "rpc_url": "https://bsc-dataseed.bnbchain.org",
+          "method": "eth_call",
+          "runs": 3,
+          "mixnet_median_ms": 769.83,
+          "mixnet_samples_ms": [
+            769.83,
+            725.37,
+            945.09
+          ],
+          "direct_median_ms": 237.46,
+          "direct_samples_ms": [
+            247.25,
+            237.46,
+            235.78
+          ],
+          "mixnet_result": "0x00000000000000000000000000000000000000001dada59cda53e7ee3b8cd581",
+          "direct_result": "0x00000000000000000000000000000000000000001dada59cda53e7ee3b8cd581",
+          "results_consistent": true
+        },
+        {
+          "flow": "bsc_mainnet_bep20_usdt_code",
+          "chain": "bsc-mainnet",
+          "rpc_url": "https://bsc-dataseed.bnbchain.org",
+          "method": "eth_getCode",
+          "runs": 3,
+          "mixnet_median_ms": 2788.52,
+          "mixnet_samples_ms": [
+            1615.12,
+            2848.95,
+            2788.52
+          ],
+          "direct_median_ms": 242.15,
+          "direct_samples_ms": [
+            240.43,
+            242.15,
+            247.04
+          ],
+          "mixnet_result": "0x608060405234801561001057600080fd5b506004361061012c5760003560e01c... (len=8828)",
+          "direct_result": "0x608060405234801561001057600080fd5b506004361061012c5760003560e01c... (len=8828)",
+          "results_consistent": true
+        },
+        {
+          "flow": "bsc_testnet_eth_chainId",
+          "chain": "bsc-testnet",
+          "rpc_url": "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+          "method": "eth_chainId",
+          "runs": 3,
+          "mixnet_median_ms": 1501.11,
+          "mixnet_samples_ms": [
+            15770.42,
+            1380.28,
+            1501.11
+          ],
+          "direct_median_ms": 271.93,
+          "direct_samples_ms": [
+            883.7,
+            267.35,
+            271.93
+          ],
+          "mixnet_result": "0x61",
+          "direct_result": "0x61",
+          "results_consistent": true
+        }
+      ]
+    }
+  },
+  "attestation": {
+    "algorithm": "Ed25519",
+    "public_key_hex": "1955b06e8f57333b2ec60ccf98d9697e8398f0b3f9e3f3a208493a4943364274",
+    "payload_sha256": "fbde800b5cbd67f0acfe729231cc0278dea550048e8b7a8fa3d006d4822c64f3",
+    "signature_hex": "967c29b807cdb59cac6e662d6afae27597b2455df88a52106c40fa724f86f1bd744c51c990ab1c58a5d8833209fe88c61e2846e101d89c404fe7ad2269d62d01"
+  }
+}

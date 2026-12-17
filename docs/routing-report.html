@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Routing Report Proof — bsc-nym-anon-rpc</title>
+  <style>
+    :root {
+      --bg: #080d1a; --card: #10182d; --card2: #0c1324; --border: #233154;
+      --text: #e6eeff; --muted: #94a3b8; --accent: #f0b90b; --nym: #5eead4;
+      --ok: #34d399; --warn: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1a2444, var(--bg) 55%);
+      color: var(--text); line-height: 1.55; padding: 24px;
+    }
+    .wrap { max-width: 1140px; margin: 0 auto; }
+    .nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-links a {
+      text-decoration: none; color: var(--text); border: 1px solid var(--border);
+      background: var(--card); padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    }
+    .nav-links a.active { border-color: var(--accent); color: var(--accent); }
+    .hero { margin-bottom: 22px; }
+    h1 { margin: 0 0 6px 0; font-size: 1.85rem; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px 0; font-size: 1.15rem; color: #f8fafc; }
+    .sub { color: var(--muted); font-size: 0.95rem; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .kpi-label { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi-val { font-size: 1.3rem; font-weight: 700; margin-top: 4px; color: var(--nym); word-break: break-word; }
+    .kpi-val.bnb { color: var(--accent); }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.83rem; color: #cbd5e1; }
+    code { word-break: break-all; }
+    pre {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; overflow-x: auto; margin: 8px 0 0 0; line-height: 1.45;
+    }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .pill.ok { background: rgba(52,211,153,0.16); color: var(--ok); }
+    .pill.warn { background: rgba(248,113,113,0.16); color: var(--warn); }
+    .pill.mix { background: rgba(94,234,212,0.16); color: var(--nym); }
+    .pill.clr { background: rgba(240,185,11,0.16); color: var(--accent); }
+    .btn {
+      background: #162340; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--nym); }
+    .bar-track { background: #0a1020; border: 1px solid var(--border); border-radius: 6px; height: 10px; width: 100%; overflow: hidden; margin-top: 4px; }
+    .bar-mix { background: linear-gradient(90deg, #14b8a6, #5eead4); height: 100%; }
+    .bar-dir { background: #f0b90b; height: 100%; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tab-btn.active { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <div class="brand"><span class="brand-dot"></span> bsc-nym-anon-rpc</div>
+      <div class="nav-links">
+        <a href="index.html">Audit Dashboard</a>
+        <a class="active" href="routing-report.html">Routing Report Proof</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <h1>Routing Report: Proof That Traffic Used the Nym Mixnet</h1>
+      <p class="sub">
+        Policy Verdict: <span class="pill ok">ALL CHECKS PASSED (FAIL-CLOSED)</span>
+        &bull; Mechanism: <code>node:diagnostics_channel (net.client.socket)</code>
+        &bull; Schema: <code>nym-bsc-routing-v2</code>
+      </p>
+    </section>
+
+    <section class="grid"><div class="card" style="margin-bottom:0;"><div class="kpi-label">Outbound Flows Classified</div><div style="margin-top:8px;"><span class="pill ok">PASS</span></div></div><div class="card" style="margin-bottom:0;"><div class="kpi-label">IP Differs &amp; Sanitized</div><div style="margin-top:8px;"><span class="pill ok">PASS</span></div></div><div class="card" style="margin-bottom:0;"><div class="kpi-label">Zero Direct App Sockets</div><div style="margin-top:8px;"><span class="pill ok">PASS</span></div></div><div class="card" style="margin-bottom:0;"><div class="kpi-label">Latency &amp; RPC Integrity</div><div style="margin-top:8px;"><span class="pill ok">PASS</span></div></div><div class="card" style="margin-bottom:0;"><div class="kpi-label">Ed25519 Attestation</div><div style="margin-top:8px;"><span class="pill ok">PASS</span></div></div></section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>Source IP &amp; Privacy Hygiene Proof</h2>
+        <table>
+          <tbody>
+            <tr><th>Echo Service</th><td><code>https://api.ipify.org</code></td></tr>
+            <tr><th>Mixnet Exit IP (IPR)</th><td><code>82.221.101.117</code></td></tr>
+            <tr><th>Direct IP (Sanitized)</th><td><code>203.0.113.0/24 (sanitized-per-nym-docs)</code></td></tr>
+            <tr><th>Direct IP SHA-256 Prefix</th><td><code>71ba5dfefed7de64</code></td></tr>
+            <tr><th><code>direct_ip != mixnet_exit_ip</code></th><td><span class="pill ok">True</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Socket Monitor &amp; Ed25519 Attestation</h2>
+        <table>
+          <tbody>
+            <tr><th><code>zero_direct_app_sockets</code></th><td><span class="pill ok">True</span></td></tr>
+            <tr><th>App-Phase Sockets</th><td><code>0</code></td></tr>
+            <tr><th>Allowlisted Tunnel Hosts</th><td><code>validator.nymtech.net:443, nym-exit.ro-8.lunardao.net:9001</code></td></tr>
+            <tr><th>Ed25519 Public Key</th><td><code>6a2c55ac3da31d93f92ced7aa369a5bef96d14121d407c5bfb5034979981cd14</code></td></tr>
+            <tr><th>Payload SHA-256</th><td><code>bcf6f5fc1649d40bc8715fea847be0702b54fc32204c46df2d1317e7350d0b77</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Outbound Flows Classification (Mixnet vs Clearnet)</h2>
+      <table>
+        <thead><tr><th>Flow</th><th>Destination</th><th>Route</th><th>Justification</th></tr></thead>
+        <tbody><tr><td><code>bsc_mainnet_eth_chainId</code></td><td><code>https://bsc-dataseed.bnbchain.org</code></td><td><span class="pill mix">MIXNET</span></td><td>Routed via 3-hop Sphinx Mixnet + IPR</td></tr><tr><td><code>bsc_mainnet_eth_blockNumber</code></td><td><code>https://bsc-dataseed.bnbchain.org</code></td><td><span class="pill mix">MIXNET</span></td><td>Routed via 3-hop Sphinx Mixnet + IPR</td></tr><tr><td><code>bsc_mainnet_eth_gasPrice</code></td><td><code>https://bsc-dataseed.bnbchain.org</code></td><td><span class="pill mix">MIXNET</span></td><td>Routed via 3-hop Sphinx Mixnet + IPR</td></tr><tr><td><code>bsc_mainnet_system_balance</code></td><td><code>https://bsc-dataseed.bnbchain.org</code></td><td><span class="pill mix">MIXNET</span></td><td>Routed via 3-hop Sphinx Mixnet + IPR</td></tr><tr><td><code>bsc_mainnet_bep20_usdt_totalSupply</code></td><td><code>https://bsc-dataseed.bnbchain.org</code></td><td><span class="pill mix">MIXNET</span></td><td>Routed via 3-hop Sphinx Mixnet + IPR</td></tr><tr><td><code>bsc_testnet_eth_chainId</code></td><td><code>https://data-seed-prebsc-1-s1.bnbchain.org:8545</code></td><td><span class="pill mix">MIXNET</span></td><td>Routed via 3-hop Sphinx Mixnet + IPR</td></tr><tr><td><code>echo_source_ip_mixnet</code></td><td><code>https://api.ipify.org</code></td><td><span class="pill mix">MIXNET</span></td><td>Routed via 3-hop Sphinx Mixnet + IPR</td></tr><tr><td><code>nym_api_topology_discovery</code></td><td><code>https://validator.nymtech.net</code></td><td><span class="pill clr">CLEARNET</span></td><td>Tunnel bootstrap: mixnet client must download Nym node topology before Sphinx routing.</td></tr><tr><td><code>nym_entry_gateway_websocket</code></td><td><code>wss://&lt;entry-gateway&gt;:9001</code></td><td><span class="pill clr">CLEARNET</span></td><td>Tunnel carrier: encrypted WebSocket transport carrying Sphinx packets to entry gateway.</td></tr><tr><td><code>latency_and_ip_baseline</code></td><td><code>https://api.ipify.org + BSC RPC</code></td><td><span class="pill clr">CLEARNET</span></td><td>Explicit post-app baseline benchmark for routing-report latency and IP comparison.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Latency Comparison (Sphinx 3-Hop Mixnet vs Direct Clearnet)</h2>
+      <table>
+        <thead><tr><th>Flow</th><th>Latency Profile</th><th>Mixnet RPC Result</th><th>Consistency Rule</th></tr></thead>
+        <tbody><tr><td><code>bsc_mainnet_eth_chainId</code></td><td style="width:38%;"><div>Mixnet: <strong>7819.97 ms</strong></div><div class="bar-track"><div class="bar-mix" style="width:51%"></div></div><div style="margin-top:6px;">Direct: <strong>1525.7 ms</strong></div><div class="bar-track"><div class="bar-dir" style="width:10%"></div></div></td><td><code>0x38</code></td><td><code>exact_match</code></td></tr><tr><td><code>bsc_mainnet_eth_blockNumber</code></td><td style="width:38%;"><div>Mixnet: <strong>850.37 ms</strong></div><div class="bar-track"><div class="bar-mix" style="width:5%"></div></div><div style="margin-top:6px;">Direct: <strong>280.55 ms</strong></div><div class="bar-track"><div class="bar-dir" style="width:2%"></div></div></td><td><code>0x8561b75</code></td><td><code>monotonic_block_tip</code></td></tr><tr><td><code>bsc_mainnet_eth_gasPrice</code></td><td style="width:38%;"><div>Mixnet: <strong>659.71 ms</strong></div><div class="bar-track"><div class="bar-mix" style="width:4%"></div></div><div style="margin-top:6px;">Direct: <strong>277.68 ms</strong></div><div class="bar-track"><div class="bar-dir" style="width:2%"></div></div></td><td><code>0x2faf080</code></td><td><code>valid_hex_quantity_at_latest</code></td></tr><tr><td><code>bsc_mainnet_system_balance</code></td><td style="width:38%;"><div>Mixnet: <strong>922.42 ms</strong></div><div class="bar-track"><div class="bar-mix" style="width:6%"></div></div><div style="margin-top:6px;">Direct: <strong>291.81 ms</strong></div><div class="bar-track"><div class="bar-dir" style="width:2%"></div></div></td><td><code>0xdf1ea7f32b3c39cc0</code></td><td><code>valid_hex_quantity_at_latest</code></td></tr><tr><td><code>bsc_mainnet_bep20_usdt_totalSupply</code></td><td style="width:38%;"><div>Mixnet: <strong>1067.6 ms</strong></div><div class="bar-track"><div class="bar-mix" style="width:6%"></div></div><div style="margin-top:6px;">Direct: <strong>296.52 ms</strong></div><div class="bar-track"><div class="bar-dir" style="width:2%"></div></div></td><td><code>0x00000000000000000000000000000000000000001dada59cda53e7ee3b8cd581</code></td><td><code>exact_match</code></td></tr><tr><td><code>bsc_testnet_eth_chainId</code></td><td style="width:38%;"><div>Mixnet: <strong>15253.12 ms</strong></div><div class="bar-track"><div class="bar-mix" style="width:100%"></div></div><div style="margin-top:6px;">Direct: <strong>807.15 ms</strong></div><div class="bar-track"><div class="bar-dir" style="width:5%"></div></div></td><td><code>0x61</code></td><td><code>exact_match</code></td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <h2 style="margin:0;">Signed Live Routing Report JSON</h2>
+        <button class="btn" id="copyJsonBtn" type="button">Copy JSON</button>
+      </div>
+      <pre id="rawJson">{
+  &quot;payload&quot;: {
+    &quot;schema_version&quot;: &quot;nym-bsc-routing-v2&quot;,
+    &quot;project&quot;: &quot;bsc-nym-anon-rpc&quot;,
+    &quot;track&quot;: &quot;Nym — Network Privacy for Wallets, Apps and Agents ($10,000 USD)&quot;,
+    &quot;timestamp_utc&quot;: &quot;2026-12-17T10:55:41.776Z&quot;,
+    &quot;runtime&quot;: {
+      &quot;node_version&quot;: &quot;26.12.1&quot;,
+      &quot;mix_fetch_package&quot;: &quot;@nymproject/mix-fetch@3.1.2&quot;,
+      &quot;fail_mode&quot;: &quot;closed&quot;,
+      &quot;tunnel_setup_ms&quot;: 15337.85,
+      &quot;zero_direct_app_sockets&quot;: true
+    },
+    &quot;outbound_flows&quot;: [
+      {
+        &quot;flow&quot;: &quot;bsc_mainnet_eth_chainId&quot;,
+        &quot;destination&quot;: &quot;https://bsc-dataseed.bnbchain.org&quot;,
+        &quot;route&quot;: &quot;mixnet&quot;,
+        &quot;reason_for_clearnet&quot;: null
+      },
+      {
+        &quot;flow&quot;: &quot;bsc_mainnet_eth_blockNumber&quot;,
+        &quot;destination&quot;: &quot;https://bsc-dataseed.bnbchain.org&quot;,
+        &quot;route&quot;: &quot;mixnet&quot;,
+        &quot;reason_for_clearnet&quot;: null
+      },
+      {
+        &quot;flow&quot;: &quot;bsc_mainnet_eth_gasPrice&quot;,
+        &quot;destination&quot;: &quot;https://bsc-dataseed.bnbchain.org&quot;,
+        &quot;route&quot;: &quot;mixnet&quot;,
+        &quot;reason_for_clearnet&quot;: null
+      },
+      {
+        &quot;flow&quot;: &quot;bsc_mainnet_system_balance&quot;,
+        &quot;destination&quot;: &quot;https://bsc-dataseed.bnbchain.org&quot;,
+        &quot;route&quot;: &quot;mixnet&quot;,
+        &quot;reason_for_clearnet&quot;: null
+      },
+      {
+        &quot;flow&quot;: &quot;bsc_mainnet_bep20_usdt_totalSupply&quot;,
+        &quot;destination&quot;: &quot;https://bsc-dataseed.bnbchain.org&quot;,
+        &quot;route&quot;: &quot;mixnet&quot;,
+        &quot;reason_for_clearnet&quot;: null
+      },
+      {
+        &quot;flow&quot;: &quot;bsc_testnet_eth_chainId&quot;,
+        &quot;destination&quot;: &quot;https://data-seed-prebsc-1-s1.bnbchain.org:8545&quot;,
+        &quot;route&quot;: &quot;mixnet&quot;,
+        &quot;reason_for_clearnet&quot;: null
+      },
+      {
+        &quot;flow&quot;: &quot;echo_source_ip_mixnet&quot;,
+        &quot;destination&quot;: &quot;https://api.ipify.org&quot;,
+        &quot;route&quot;: &quot;mixnet&quot;,
+        &quot;reason_for_clearnet&quot;: null
+      },
+      {
+        &quot;flow&quot;: &quot;nym_api_topology_discovery&quot;,
+        &quot;destination&quot;: &quot;https://validator.nymtech.net&quot;,
+        &quot;route&quot;: &quot;clearnet&quot;,
+        &quot;reason_for_clearnet&quot;: &quot;Tunnel bootstrap: mixnet client must download Nym node topology before Sphinx routing.&quot;
+      },
+      {
+        &quot;flow&quot;: &quot;nym_entry_gateway_websocket&quot;,
+        &quot;destination&quot;: &quot;wss://&lt;entry-gateway&gt;:9001&quot;,
+        &quot;route&quot;: &quot;clearnet&quot;,
+        &quot;reason_for_clearnet&quot;: &quot;Tunnel carrier: encrypted WebSocket transport carrying Sphinx packets to entry gateway.&quot;
+      },
+      {
+        &quot;flow&quot;: &quot;latency_and_ip_baseline&quot;,
+        &quot;destination&quot;: &quot;https://api.ipify.org + BSC RPC&quot;,
+        &quot;route&quot;: &quot;clearnet&quot;,
+        &quot;reason_for_clearnet&quot;: &quot;Explicit post-app baseline benchmark for routing-report latency and IP comparison.&quot;
+      }
+    ],
+    &quot;source_ip_check&quot;: {
+      &quot;echo_service&quot;: &quot;https://api.ipify.org&quot;,
+      &quot;mixnet_exit_ip&quot;: &quot;82.221.101.117&quot;,
+      &quot;direct_ip_masked&quot;: &quot;203.0.113.0/24 (sanitized-per-nym-docs)&quot;,
+      &quot;direct_ip_sha256_prefix&quot;: &quot;71ba5dfefed7de64&quot;,
+      &quot;ips_differ&quot;: true,
+      &quot;passed&quot;: true
+    },
+    &quot;bypass_check&quot;: {
+      &quot;mechanism&quot;: &quot;node:diagnostics_channel (net.client.socket)&quot;,
+      &quot;node_supported&quot;: true,
+      &quot;tunnel_hosts&quot;: [
+        &quot;validator.nymtech.net:443&quot;,
+        &quot;nym-exit.ro-8.lunardao.net:9001&quot;
+      ],
+      &quot;app_phase_sockets_total&quot;: 0,
+      &quot;bypass_hosts&quot;: [],
+      &quot;bypass_detected&quot;: false,
+      &quot;zero_direct_app_sockets&quot;: true,
+      &quot;passed&quot;: true,
+      &quot;limits_noted&quot;: &quot;Detects new TCP connection attempts on main thread after setup; tunnel hosts are allowlisted and baseline phase runs after app flows.&quot;
+    },
+    &quot;latency_comparison&quot;: {
+      &quot;runs_per_flow&quot;: 1,
+      &quot;tunnel_setup_ms&quot;: 15337.85,
+      &quot;flows&quot;: [
+        {
+          &quot;flow&quot;: &quot;bsc_mainnet_eth_chainId&quot;,
+          &quot;chain&quot;: &quot;bsc-mainnet&quot;,
+          &quot;rpc_url&quot;: &quot;https://bsc-dataseed.bnbchain.org&quot;,
+          &quot;method&quot;: &quot;eth_chainId&quot;,
+          &quot;runs&quot;: 1,
+          &quot;mixnet_median_ms&quot;: 7819.97,
+          &quot;mixnet_samples_ms&quot;: [
+            7819.97
+          ],
+          &quot;direct_median_ms&quot;: 1525.7,
+          &quot;direct_samples_ms&quot;: [
+            1525.7
+          ],
+          &quot;mixnet_result&quot;: &quot;0x38&quot;,
+          &quot;direct_result&quot;: &quot;0x38&quot;,
+          &quot;consistency_rule&quot;: &quot;exact_match&quot;,
+          &quot;results_consistent&quot;: true
+        },
+        {
+          &quot;flow&quot;: &quot;bsc_mainnet_eth_blockNumber&quot;,
+          &quot;chain&quot;: &quot;bsc-mainnet&quot;,
+          &quot;rpc_url&quot;: &quot;https://bsc-dataseed.bnbchain.org&quot;,
+          &quot;method&quot;: &quot;eth_blockNumber&quot;,
+          &quot;runs&quot;: 1,
+          &quot;mixnet_median_ms&quot;: 850.37,
+          &quot;mixnet_samples_ms&quot;: [
+            850.37
+          ],
+          &quot;direct_median_ms&quot;: 280.55,
+          &quot;direct_samples_ms&quot;: [
+            280.55
+          ],
+          &quot;mixnet_result&quot;: &quot;0x8561b75&quot;,
+          &quot;direct_result&quot;: &quot;0x8561ba3&quot;,
+          &quot;consistency_rule&quot;: &quot;monotonic_block_tip&quot;,
+          &quot;results_consistent&quot;: true
+        },
+        {
+          &quot;flow&quot;: &quot;bsc_mainnet_eth_gasPrice&quot;,
+          &quot;chain&quot;: &quot;bsc-mainnet&quot;,
+          &quot;rpc_url&quot;: &quot;https://bsc-dataseed.bnbchain.org&quot;,
+          &quot;method&quot;: &quot;eth_gasPrice&quot;,
+          &quot;runs&quot;: 1,
+          &quot;mixnet_median_ms&quot;: 659.71,
+          &quot;mixnet_samples_ms&quot;: [
+            659.71
+          ],
+          &quot;direct_median_ms&quot;: 277.68,
+          &quot;direct_samples_ms&quot;: [
+            277.68
+          ],
+          &quot;mixnet_result&quot;: &quot;0x2faf080&quot;,
+          &quot;direct_result&quot;: &quot;0x2faf080&quot;,
+          &quot;consistency_rule&quot;: &quot;valid_hex_quantity_at_latest&quot;,
+          &quot;results_consistent&quot;: true
+        },
+        {
+          &quot;flow&quot;: &quot;bsc_mainnet_system_balance&quot;,
+          &quot;chain&quot;: &quot;bsc-mainnet&quot;,
+          &quot;rpc_url&quot;: &quot;https://bsc-dataseed.bnbchain.org&quot;,
+          &quot;method&quot;: &quot;eth_getBalance&quot;,
+          &quot;runs&quot;: 1,
+          &quot;mixnet_median_ms&quot;: 922.42,
+          &quot;mixnet_samples_ms&quot;: [
+            922.42
+          ],
+          &quot;direct_median_ms&quot;: 291.81,
+          &quot;direct_samples_ms&quot;: [
+            291.81
+          ],
+          &quot;mixnet_result&quot;: &quot;0xdf1ea7f32b3c39cc0&quot;,
+          &quot;direct_result&quot;: &quot;0xdf3fb4cd688e9db5f&quot;,
+          &quot;consistency_rule&quot;: &quot;valid_hex_quantity_at_latest&quot;,
+          &quot;results_consistent&quot;: true
+        },
+        {
+          &quot;flow&quot;: &quot;bsc_mainnet_bep20_usdt_totalSupply&quot;,
+          &quot;chain&quot;: &quot;bsc-mainnet&quot;,
+          &quot;rpc_url&quot;: &quot;https://bsc-dataseed.bnbchain.org&quot;,
+          &quot;method&quot;: &quot;eth_call&quot;,
+          &quot;runs&quot;: 1,
+          &quot;mixnet_median_ms&quot;: 1067.6,
+          &quot;mixnet_samples_ms&quot;: [
+            1067.6
+          ],
+          &quot;direct_median_ms&quot;: 296.52,
+          &quot;direct_samples_ms&quot;: [
+            296.52
+          ],
+          &quot;mixnet_result&quot;: &quot;0x00000000000000000000000000000000000000001dada59cda53e7ee3b8cd581&quot;,
+          &quot;direct_result&quot;: &quot;0x00000000000000000000000000000000000000001dada59cda53e7ee3b8cd581&quot;,
+          &quot;consistency_rule&quot;: &quot;exact_match&quot;,
+          &quot;results_consistent&quot;: true
+        },
+        {
+          &quot;flow&quot;: &quot;bsc_testnet_eth_chainId&quot;,
+          &quot;chain&quot;: &quot;bsc-testnet&quot;,
+          &quot;rpc_url&quot;: &quot;https://data-seed-prebsc-1-s1.bnbchain.org:8545&quot;,
+          &quot;method&quot;: &quot;eth_chainId&quot;,
+          &quot;runs&quot;: 1,
+          &quot;mixnet_median_ms&quot;: 15253.12,
+          &quot;mixnet_samples_ms&quot;: [
+            15253.12
+          ],
+          &quot;direct_median_ms&quot;: 807.15,
+          &quot;direct_samples_ms&quot;: [
+            807.15
+          ],
+          &quot;mixnet_result&quot;: &quot;0x61&quot;,
+          &quot;direct_result&quot;: &quot;0x61&quot;,
+          &quot;consistency_rule&quot;: &quot;exact_match&quot;,
+          &quot;results_consistent&quot;: true
+        }
+      ]
+    }
+  },
+  &quot;attestation&quot;: {
+    &quot;algorithm&quot;: &quot;Ed25519&quot;,
+    &quot;public_key_hex&quot;: &quot;6a2c55ac3da31d93f92ced7aa369a5bef96d14121d407c5bfb5034979981cd14&quot;,
+    &quot;payload_sha256&quot;: &quot;bcf6f5fc1649d40bc8715fea847be0702b54fc32204c46df2d1317e7350d0b77&quot;,
+    &quot;signature_hex&quot;: &quot;6a5c8b81bf9be2065ebee51899b285fca5fb8209c3b886b5db0df5a3382af3c518426b6ec45a75291512bec088b5793a309ffa09ad6bc4a6e1bde57115412202&quot;
+  }
+}</pre>
+    </section>
+  </div>
+
+  <script>
+    document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+      const txt = document.getElementById('rawJson').textContent || '';
+      try {
+        await navigator.clipboard.writeText(txt);
+        document.getElementById('copyJsonBtn').textContent = 'Copied!';
+        setTimeout(() => { document.getElementById('copyJsonBtn').textContent = 'Copy JSON'; }, 1500);
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
